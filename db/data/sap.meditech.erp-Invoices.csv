@@ -1,0 +1,3 @@
+invoiceNo,customer_code,status,amount,createdDate
+400000,3001,Draft,213.00,2026-06-18
+400001,1004100,Paid,1520.50,2026-05-12

@@ -1,0 +1,4 @@
+ID,article_code,lotNumber,initialQuantity,totalQuantity,reservedQuantity,availableQuantity,location
+17e00347-dc7e-4ca9-9c5d-06ccef69f064,51-754-17,10110,100,100,10,90,Readings A
+d8e797d9-6507-4aaa-b43f-5d2301df5135,51-768-26,70010,500,500,500,0,BA
+ff13d2fa-e00f-4ee5-951c-3303f490777b,51-772-25,10112,100,100,0,100,Readings A
