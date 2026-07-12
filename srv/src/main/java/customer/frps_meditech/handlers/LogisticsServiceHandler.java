@@ -1,5 +1,5 @@
 package customer.frps_meditech.handlers;
-
+import com.sap.cds.ql.Update;
 import com.sap.cds.services.handler.EventHandler;
 import com.sap.cds.services.handler.annotations.Before;
 import com.sap.cds.services.handler.annotations.ServiceName;
@@ -17,8 +17,17 @@ import cds.gen.logisticsservice.LogisticsService;
 import cds.gen.logisticsservice.LogisticsService_;
 import cds.gen.logisticsservice.Inventory;
 import cds.gen.logisticsservice.Inventory_;
+import cds.gen.logisticsservice.OrderItems;
+import cds.gen.logisticsservice.OrderItems_;
+
+import cds.gen.logisticsservice.Orders;
+import cds.gen.logisticsservice.Orders_;
+
+import com.sap.cds.services.cds.CdsCreateEventContext;
 
 import java.util.Optional;
+import java.math.BigDecimal;
+import java.util.List;
 
 @Component
 @ServiceName(LogisticsService_.CDS_NAME) // Connects this class directly to LogisticsService
@@ -67,4 +76,75 @@ public class LogisticsServiceHandler implements EventHandler {
             throw new IllegalStateException("Cannot delete inventory that is referenced in orders, packing lists, or invoices");
         }
     }
+   
+@Before(event = LogisticsService.EVENT_CREATE,
+        entity = OrderItems_.CDS_NAME)
+public void beforeCreateOrderItem(OrderItems item,
+                                  CdsCreateEventContext context) {
+
+    // Validation
+    if (item.getArticle() == null) {
+        throw new IllegalArgumentException("Article is required.");
+    }
+
+    if (item.getQuantity() == null || item.getQuantity() <= 0) {
+        throw new IllegalArgumentException("Quantity must be greater than zero.");
+    }
+
+    if (item.getUnitPrice() == null ||
+        item.getUnitPrice().compareTo(BigDecimal.ZERO) <= 0) {
+
+        throw new IllegalArgumentException("Unit Price must be greater than zero.");
+    }
+
+    // Find inventory
+    CqnSelect select = Select.from(Inventory_.class)
+            .where(i -> i.article_code().eq(item.getArticle().getCode()));
+
+    Optional<Inventory> inventory =
+            db.run(select).first(Inventory.class);
+
+    if (inventory.isEmpty()) {
+        throw new IllegalArgumentException("Inventory not found.");
+    }
+
+    Inventory stock = inventory.get();
+
+    // Check stock availability
+    if (stock.getTotalQuantity() < item.getQuantity()) {
+
+        throw new IllegalArgumentException(
+                "Only " + stock.getTotalQuantity() + " items available."
+        );
+    }
+
+    // Reduce inventory
+    stock.setTotalQuantity(
+            stock.getTotalQuantity() - item.getQuantity());
+
+    stock.setAvailableQuantity(
+            stock.getAvailableQuantity() - item.getQuantity());
+
+    db.run(Update.entity(Inventory_.class)
+            .data(stock));
+}
+/**
+ * Automatically calculate Line Total.
+ */
+@Before(event = { LogisticsService.EVENT_CREATE,
+                  LogisticsService.EVENT_UPDATE },
+        entity = OrderItems_.CDS_NAME)
+public void calculateLineTotal(OrderItems item) {
+
+    if (item.getQuantity() != null &&
+        item.getUnitPrice() != null) {
+
+        BigDecimal total =
+                item.getUnitPrice()
+                    .multiply(BigDecimal.valueOf(item.getQuantity()));
+
+        item.setLineTotal(total);
+    }
+}
+
 }

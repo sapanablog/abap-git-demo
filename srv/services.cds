@@ -10,13 +10,19 @@ service LogisticsService {
     
     entity Orders as projection on my.Orders;
     
+    entity OrderItems as projection on my.OrderItems;
+    
     entity PackingLists as projection on my.PackingLists;
 
     entity Articles as projection on my.Articles;
 
     entity Customers as projection on my.Customers;
 }
-annotate LogisticsService.Inventory with @odata.draft.enabled; 
+/**to create button for order in fiori app */
+annotate LogisticsService.Inventory with @odata.draft.enabled;
+annotate LogisticsService.Orders with @odata.draft.enabled;
+
+annotate LogisticsService with @(requires: 'logistics'); 
 annotate LogisticsService with @(requires: 'logistics');
 /**
  * Service used by accounting and billing personnel to manage billing loops.

@@ -55,15 +55,41 @@ entity Providers : managed {
 * Order Management Header
 */
 entity Orders : managed {
-  key orderNo     : String(50)  @title: 'Order No';     
-      customer    : Association to Customers;
-      date        : Date        @title: 'Created Date';
-      totalShipped: Integer     @title: 'Total Shipped';
-      transStatus : String(50)  @title: 'Transaction Status'; 
-      invStatus   : String(50)  @title: 'Inventory Status';
-      packingLists: Association to many PackingLists on packingLists.order = $self;
-}
+  key orderNo      : String(50) @title: 'Order No';
 
+      customer     : Association to Customers;
+
+      date         : Date @title: 'Created Date';
+
+      transStatus  : String(50) @title: 'Transaction Status';
+
+      invStatus    : String(50) @title: 'Inventory Status';
+      totalAmount : Decimal(15,2) @title:'Total Amount';
+
+      items         : Association to many OrderItems
+                      on items.order = $self;
+
+      packingLists : Association to many PackingLists
+                      on packingLists.order = $self;
+}
+/**
+* Order Line Items
+* Stores all products belonging to one customer order.
+*/
+entity OrderItems : cuid, managed {
+
+    order       : Association to Orders;
+
+    article     : Association to Articles;
+
+    quantity    : Integer @title: 'Quantity';
+
+    unitPrice   : Decimal(15,2) @title: 'Unit Price';
+
+    lineTotal   : Decimal(15,2) @title: 'Line Total';
+
+    status      : String(30) @title: 'Status';
+}
 /**
 * Packing Lists for logistics handling partial shipments
 */

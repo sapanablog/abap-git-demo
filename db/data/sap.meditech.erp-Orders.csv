@@ -1,3 +1,3 @@
-orderNo,customer_code,date,totalShipped,transStatus,invStatus
-300001,3001,2026-06-15,10,Complete,In Stock
-300002,2002,2026-06-17,0,Processing,Partial Stock
+orderNo,customer_code,date,transStatus,invStatus
+300001,3001,2026-06-15,Complete,In Stock
+300002,2002,2026-06-17,Processing,Partial Stock
